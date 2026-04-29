@@ -1,0 +1,20 @@
+# 1. Slim base image — smaller than python:3.13 full
+FROM python:3.13-slim
+
+# 2. Install uv into the image
+RUN pip install uv
+
+# 3. Set working directory
+WORKDIR /app
+
+# 4. Copy dependency definition first (for layer caching)
+COPY pyproject.toml .
+
+# 5. Install all dependencies from pyproject.toml
+RUN uv sync
+
+# 6. Copy the pipeline script
+COPY pipeline.py .
+
+# 7. Run pipeline with uv so it uses the venv
+ENTRYPOINT ["uv", "run", "python", "pipeline.py"]
